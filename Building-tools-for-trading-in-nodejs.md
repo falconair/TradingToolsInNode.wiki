@@ -1,25 +1,20 @@
 [very rough draft]
 
-A. Introduction
- a. why was this post written?
- b. who is it for?
- c. what does it talk about?
-B. For non-trading developers: explain FIX
-C. For trading developers: assure them why javascript can't be an alternative to c/c++/java/fpga
-D. Why javascript, why no python, ruby, etc.?
-E. Implementation
- f. missing pieces (repeating groups, seq num preservation)
-F. Future directions
- a. integration with fixparser.targetcompid.com
- b. an exchange simulator
- c. a GUI FIX client
- d. going beyond FIX 4.0-4.4?
- e. enriching existing FIX references with more info (commons messages and fields, message relationships, etc.)
-
-
-
-
-
+1. Introduction
+ * why was this post written?
+ * who is it for?
+ * what does it talk about?
+2. For non-trading developers: explain FIX
+3. For trading developers: assure them why javascript can't be an alternative to c/c++/java/fpga
+4. Why javascript, why no python, ruby, etc.?
+5. Implementation
+ * missing pieces (repeating groups, seq num preservation)
+6. Future directions
+ * integration with fixparser.targetcompid.com
+ * an exchange simulator
+ * a GUI FIX client
+ * going beyond FIX 4.0-4.4?
+ * enriching existing FIX references with more info (commons messages and fields, message relationships, etc.)
 
 
 [1] This is not a complete implementation. For example, repeating groups are not implemented.
