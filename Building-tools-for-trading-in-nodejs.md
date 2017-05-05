@@ -10,7 +10,16 @@ Let me limit the scope of problems I am attempting to tackle in this post. Most 
 Almost all of my experience is with the kinds of trading environments one might see at hedge funds or brokers. I don't have enough experience working with individual traders, aka day traders. I hope raeders understand the code shown here, written over a few nights, shouldn't be used to trade actual money (your own or your clients').
 
 ### Why Javascript?
-TODO
+Trading industry generally employs programmers who work on server side code that has nothing to do with the web. There is (relitively speaking) little front-end development, and even server frameworks such as servlets, J2EE or other web related frameworks are not part of main trading engine code. I've often worked on projects where there was no connection to any relational database (no JDBC or ODBC), no connection to any nosql and certainly no ORM.
+
+In this environment, it is easy for trading software developers to be ignorant of the rich (and often overwhelming) ecosystem around ruby, python or javascript. Javascript is particularly interesting because no matter what you think of the language, it's interpreter is part of every single browser. You can open the dev toolbox of whatever browser you are using and have instant access to an interactive enviornment where you can type code and evaluate it. What's more, the interpreters are pretty good and only getting better! 
+
+The language itself has started evolving faster and when there are gaps in features or libraries, users fill them quickly. Websockets are trivial to use in node but frustratingly unfriendly in Java. JSON seems to have replaced XML as structured format of choice is trivial to use in Javascript (it essentially _is_ a subset of js). Javascript's ecosystem is dynamic, exciting and absurd. If ["Software is eating the world"](http://a16z.com/2016/08/20/why-software-is-eating-the-world/) then Javascript, or some other browser bsaed derivative, will surely start eating software written in other languages.
+
+Web graphics can already be sent to the GPU, how long until a tensforflow like framework exists for Javascript? Jupyter notebook is spreading like wildfire among those at the intersection of science and computation, but why would we continue to tolerate requiring a python backend (and a server on which to run it) when a much more interactive notebook could exist wholly in the browser? When developing a graphical interface for some business app, it is silly to ignore web based technologies (either web apps or desktop solutions using web tech).
+
+
+Spoiler alert, the code I show you below totals less than 400 lines. 
 
 ### FIX protocol
 In trading environments, much of what developers do involves streaming data such as prices of assets and order information, such a bids or offers and status updates such as fills, cancels, rejections and the like. An earlier [post] (TODO) of mine describes financial exchanges from a developer's perspective and may be informative to you. Another earlier [post](TODO) describes the FIX protocol in greater detail, although I will go over the basics here again.
