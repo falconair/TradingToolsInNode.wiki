@@ -4,15 +4,15 @@ In this blog post, I will show javascript code for utilities which should be hel
 
 As with my previous posts, my goal is to investigate concepts and technologies I don't get to use very much at work. Hopefully fellow trading system developers will save a few hours or a few days of work. Those of you who are not trading system developers should enjoy a peek into a new industry.
 
-#### Utilities, not trading systems
+### Utilities, not trading systems
 Let me limit the scope of problems I am attempting to tackle in this post. Most professional trading systems are written in C++, Java and C#. Many latency sensitive (aka HFT or High Freqncy Trading) companies are even moving to harware only solutions. It clearly doesn't make sense to try to shoehorn Javascript in such environments. However, while mainline systems are written in more "enterprise" languages, there are plenty of utilities which operate on financial data but don't need the expertise of FPGA developers.
 
 Almost all of my experience is with the kinds of trading environments one might see at hedge funds or brokers. I don't have enough experience working with individual traders, aka day traders. I hope raeders understand the code shown here, written over a few nights, shouldn't be used to trade actual money (your own or your clients').
 
-#### Why Javascript?
+### Why Javascript?
 TODO
 
-#### FIX protocol
+### FIX protocol
 In trading environments, much of what developers do involves streaming data such as prices of assets and order information, such a bids or offers and status updates such as fills, cancels, rejections and the like. An earlier [post] (TODO) of mine describes financial exchanges from a developer's perspective and may be informative to you. Another earlier [post](TODO) describes the FIX protocol in greater detail, although I will go over the basics here again.
 
 FIX or Financial Exchange Protocol is a text based protocol which has been in use for over 25 years[1]. It is a set of set of tag, value pairs seperated by a delimiter (actual delmiter is the non-printable character SOH, not '|' as shown below).
@@ -25,7 +25,7 @@ I'm always impressed by colleagues who can read these messages as if they were E
 
 This post is mainly concerned with parsing standard FIX messages[2] to build higher level utilities. Professional trading system developers will already know what I'm describing here and newbies only need an overview so I won't go into further details about FIX message heirarchy.
 
-#### User level API
+### User level API
 FIX is a low level protocol, which means a developer writing utilities or tools should be provided which a higher level interface. I chose to use Javascript's new Map interface. A map contains keys and values, which maps cleanly[3] to FIX's tags and values. For example, a user should be able to use code like this: ```message.set('symbol','GOOG')```, rather than doing text munging.
 
 _A note about Javascript Map, I'm not sure I will continue to use it. I feel like Map and the object literal syntax cover the same territory for me. Why would I move away from built-in JSON syntax to using a Map? I'm sure pro Javascript developers have good reasons but I just ended up with a sub-optimal API._
@@ -52,7 +52,7 @@ _A note about Javascript streams interface. I had a difficult time correctly usi
 `heartbeater` just listens for outgoing messages and if a message hasn't been sent in predefined number of seconds, it sends a heartbeat. This code is annoying enough that it is coded in its own class which is added to your code via a pipe.
 
 
-#### TCP server and client in node
+### TCP server and client in node
 Before I go any further, here is what a simple client looks like in node (adapted from Node's docs):
 ```javascript
 const net = require('net');
@@ -77,7 +77,7 @@ const server = net.createServer((c) => {
 ```
 
 
-#### Raw string to FIX map (and back)
+### Raw string to FIX map (and back)
 TCP doesn't know where one message ends and another berings. If you get a notification of a new message, it may be half a message or five and a half messages. This means that we need to extract full messages of the network buffer and leave incomplete messages in there. Some [earlier](TODO) [projects](TODO) which mine which provide a more complete implementation of FIX use a much more effecient and logically correct frame decoding logic. For the purpose of this post, I just use a simple regex to look for the beginning and the end of a message. This is what you see in the `RegexFrameDecoder` class below:
 
 ```javascript
@@ -188,7 +188,7 @@ static _checksum(fix){
 ```
 The code above calculates the checksum and returns the output in three digits. There are a few other functions, such as UTC time formatter which are not included since they are not very interesting.
 
-#### Sample client
+### Sample client
 I've shown the most important parts of the code. Let's write a simple FIX client which connects to an exchange or a broker and sends a logon message:
 
 ```javascript
@@ -232,7 +232,7 @@ socket.connect(9878, 'localhost', ()=>{
 ```
 The code above creates a FIXSession object, a heart beat manager, creates streams which extract individual messages, adds logging to incoming and outgoing messages, sends a logon and extrats heart beat time from the logon response.
 
-#### Sample server (with order execution logic)
+### Sample server (with order execution logic)
 I tested this code by launching JQuickFixnEngine's order sender. Part of the test inlcuded sending an order from the GUI and expecting an acknolwledgement and an execution. The following code shows how this is done:
 
 ```javascript
@@ -320,7 +320,7 @@ const server = net.createServer((socket) => {
 
 The most interesting part of that code should be how the acknowledgement and fill messages are created. At this point many o fyou should be crying out for an API which hides away all this detail, perhaps even a DSL which hides away message creation detail and message relationship management. Unfortunately that remains to be done, perhaps for a future post or client work[5].
 
-#### No more code
+### No more code
 Near the end of the last section, you were seeing lots of code. Keep in mind that the whole implementation, the common code, the test client, the test server, the frame decoder, the heart beat manager and all the code I didn't include in this post adds up to less than 400 lines. Sure, there are many features I didni't include[1,2,3,4] but this is still enough to be useful.
 
 Given this base, one can build many productivity enhancing tools such as a dummy exchange for testing real-time system, a proxy or a router, a GUI for interactive FIX message creation, etc. Here is a preview of of an upcoming change to [http://fixparser.targetcompid.com](http://fixparser.targetcompid.com) which will take real-time messages being published to it (instead of just pasting in batch messages). Use node's pipe mechanism to intecept incoming and outgoing messages and send them over a websocket :
