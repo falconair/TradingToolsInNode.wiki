@@ -12,7 +12,7 @@ Almost all of my experience is with the kinds of trading environments one might 
 ### FIX protocol
 In trading environments, much of what developers do involves streaming data such as prices of assets and order information, such a bids or offers and status updates such as fills, cancels, rejections and the like. An earlier [post] (TODO) of mine describes financial exchanges from a developer's perspective and may be informative to you. Another earlier [post](TODO) describes the FIX protocol in greater detail, although I will go over the basics here again.
 
-FIX or Financial Exchange Protocol is a text based protocol which has been in use for over 25 years[1]. It is a set of set of tag, value pairs seperated by a delimiter (actual delmiter is the non-printable character SOH, not '|' as shown below).
+FIX or Financial Exchange Protocol is a text based protocol which has been in use for over 25 years<sup>[1](#footnote1)</sup>. It is a set of set of tag, value pairs seperated by a delimiter (actual delmiter is the non-printable character SOH, not '|' as shown below).
 
 ## `8=FIX.4.2|9=035|....|10=345|`
 
@@ -20,10 +20,10 @@ It starts with tag 8, containing the version of FIX, followed by tag 9, containi
 
 I'm always impressed by colleagues who can read these messages as if they were English prose. I'm not one of those people, which is why I created [this](http://fixparser.targetcompid.com) tool. Paste your FIX messages in there and it will parse it and show you the result in an easy to interpret table. Thousands of people find it useful so don't feel bad if you don't like the idea of memorizing the tags.
 
-This post is mainly concerned with parsing standard FIX messages[2] to build higher level utilities. Professional trading system developers will already know what I'm describing here and newbies only need an overview so I won't go into further details about FIX message heirarchy.
+This post is mainly concerned with parsing standard FIX messages<sup>[2](#footnote2)</sup> to build higher level utilities. Professional trading system developers will already know what I'm describing here and newbies only need an overview so I won't go into further details about FIX message heirarchy.
 
 ### User level API
-FIX is a low level protocol, which means a developer writing utilities or tools should be provided which a higher level interface. I chose to use Javascript's new Map interface. A map contains keys and values, which maps cleanly[3] to FIX's tags and values. For example, a user should be able to use code like this: ```message.set('symbol','GOOG')```, rather than doing text munging.
+FIX is a low level protocol, which means a developer writing utilities or tools should be provided which a higher level interface. I chose to use Javascript's new Map interface. A map contains keys and values, which maps cleanly<sup>[3](#footnote3)</sup> to FIX's tags and values. For example, a user should be able to use code like this: ```message.set('symbol','GOOG')```, rather than doing text munging.
 
 _A note about Javascript Map, I'm not sure I will continue to use it. I feel like Map and the object literal syntax cover the same territory for me. Why would I move away from built-in JSON syntax to using a Map? I'm sure pro Javascript developers have good reasons but I just ended up with a sub-optimal API._
 
@@ -33,7 +33,7 @@ TODO: show complex example like fill.set(fields['ExecTransType'], enums[fields['
 
 _QuickFIX is a set of FIX implementations whcih has existed since the dawn of time and provides very stable code. Many companies use their code in production. My code here should be thought of as a bunch of utilities for writing FIX code, their code is a much more complete solution, which naturally adds a bit more complexity._
 
-So you create a message by adding values to a map. If you want to buy a 100 shares of Google, you add 'GOOG' as the symbol, 100 as quantity and perhaps some price as the limit. However, all messages contain sequence numbers, sender and target IDs, timestamps, etc. It makes no sense for you to provide these manually. This is why the FIXSession object contains state specific to every session. You can choose to send a bad sequence number, if you want to test such behavior, but the default is to fill in as much information for you as is reasonable. Similarly, managing heartbeat messages is a pain, which is why the Heartbeater object handles these for you[4] (as long as you enable them).
+So you create a message by adding values to a map. If you want to buy a 100 shares of Google, you add 'GOOG' as the symbol, 100 as quantity and perhaps some price as the limit. However, all messages contain sequence numbers, sender and target IDs, timestamps, etc. It makes no sense for you to provide these manually. This is why the FIXSession object contains state specific to every session. You can choose to send a bad sequence number, if you want to test such behavior, but the default is to fill in as much information for you as is reasonable. Similarly, managing heartbeat messages is a pain, which is why the Heartbeater object handles these for you<sup>[4](#footnote4)</sup> (as long as you enable them).
 
 Create FIXSession and Heartbeater as follows:
 
@@ -315,7 +315,7 @@ const server = net.createServer((socket) => {
 });
 ```
 
-The most interesting part of that code should be how the acknowledgement and fill messages are created. At this point many o fyou should be crying out for an API which hides away all this detail, perhaps even a DSL which hides away message creation detail and message relationship management. Unfortunately that remains to be done, perhaps for a future post or client work[5].
+The most interesting part of that code should be how the acknowledgement and fill messages are created. At this point many o fyou should be crying out for an API which hides away all this detail, perhaps even a DSL which hides away message creation detail and message relationship management. Unfortunately that remains to be done, perhaps for a future post or client work<sup>[5](#footnote5)</sup>.
 
 ### No more code
 Near the end of the last section, you were seeing lots of code. Keep in mind that the whole implementation, the common code, the test client, the test server, the frame decoder, the heart beat manager and all the code I didn't include in this post adds up to less than 400 lines. Sure, there are many features I didni't include[1,2,3,4] but this is still enough to be useful.
@@ -335,8 +335,12 @@ Web graphics can already be sent to the GPU, how long until a tensforflow like f
 No, there is no way Javascript can replace your C++ trading engine, but that's not what this post is about. The goal of this post is to investigate concepts and technologies we don't get to use very much at work. Javascript, despite its ubiquity, is still an undervalued technology among trading developers (and non-trading developers as well).
 
 
-[1] Some colleagues think that FIX is nearing the end of its life. I disagree.
-[2] I only cover FIX 4.0 to 4.4.
-[3] Not so clean actually, I ignore repeating groups.
-[4] The code presented here doesn't check for _incoming_ heartbeats
-[5] Give me money
+<a name="footnote1">1</a>: Some colleagues think that FIX is nearing the end of its life. I disagree.
+
+<a name="footnote2">2</a>: I only cover FIX 4.0 to 4.4.
+
+<a name="footnote3">3</a>: Not so clean actually, I ignore repeating groups.
+
+<a name="footnote4">4</a>: The code presented here doesn't check for _incoming_ heartbeats
+
+<a name="footnote5">5</a>: Give me money
