@@ -1,4 +1,10 @@
-# Writing Trading Utilities in Javascript
+---
+layout: post_page
+title: Writing Trading Utilities in Javascript
+excerpt: We need editors for high resolution monitors
+comments: true
+draft: true
+---
 
 In this blog post, I will show javascript code for utilities which should be helpful to programmers who work pn professional financial trading systems. Specifically, I will write a very simple implementation of FIX protocol, used widely across the trading industry. The code I show here will be sifficient for writing support and monitoring tools but won't be fast enough to be used in latency sensitive enviornments.
 
@@ -51,6 +57,7 @@ _A note about Javascript streams interface. I had a difficult time correctly usi
 
 ### TCP server and client in node
 Before I go any further, here is what a simple client looks like in node (adapted from Node's docs):
+
 ```javascript
 const net = require('net');
 const client = net.connect({port: 8124}, () => {
@@ -62,7 +69,9 @@ client.on('data', (data) => {
   client.end();
 });
 ```
+
 The server implementation is even simpler:
+
 ```javascript
 const net = require('net');
 const server = net.createServer((c) => {
@@ -164,6 +173,7 @@ toFIXString(fixmap,calcFields={'bodylength':true, 'checksum':true, 'msgseqnum':t
 The code above takes in a map containing user fields, strips out fields which need to be calculated, such as checksum, length, timestamp, etc. Calculates the erquired fields and adds them back in. User can choose to provide their own values for calculated fields (for example, if you want to send the strong sequence number on purpose to test some functionality).
 
 Perhaps the most important function used in that logic is the checksum calculator:
+
 ```javascript
 static _checksum(fix){
   var chksm = 0;
@@ -183,6 +193,7 @@ static _checksum(fix){
   return checksumstr;
 }
 ```
+
 The code above calculates the checksum and returns the output in three digits. There are a few other functions, such as UTC time formatter which are not included since they are not very interesting.
 
 ### Sample client
@@ -321,7 +332,12 @@ The most interesting part of that code should be how the acknowledgement and fil
 Near the end of the last section, you were seeing lots of code. Keep in mind that the whole implementation, the common code, the test client, the test server, the frame decoder, the heart beat manager and all the code I didn't include in this post adds up to less than 400 lines. Sure, there are many features I didni't include[1,2,3,4] but this is still enough to be useful.
 
 Given this base, one can build many productivity enhancing tools such as a dummy exchange for testing real-time system, a proxy or a router, a GUI for interactive FIX message creation, etc. Here is a preview of of an upcoming change to [http://fixparser.targetcompid.com](http://fixparser.targetcompid.com) which will take real-time messages being published to it (instead of just pasting in batch messages). Use node's pipe mechanism to intecept incoming and outgoing messages and send them over a websocket :
-![Screencast of streaming data to fixparser](https://github.com/falconair/TradingToolsInNode/blob/master/streamingfixparser.gif)
+
+<div style="margin: 0 auto;width: 100%;">
+<img src="/assets/trading-tools-in-javascript/streamingfixparser.gif" width="100%">
+</div>
+> ###### Buyer is willing to pay what a seller is charging, matched!
+
 
 ### Why Javascript?
 Trading industry generally employs programmers who work on server side code that has nothing to do with the web. There is (relitively speaking) little front-end development, and even server frameworks such as servlets, J2EE or other web related frameworks are not part of main trading engine code. I've often worked on projects where there was no connection to any relational database (no JDBC or ODBC), no connection to any nosql and certainly no ORM.
